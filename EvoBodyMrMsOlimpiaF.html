@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. & Ms. Olympia 1965–2025 – Waga, Wiek, Obwody Ciała</title>
+    <meta name="author" content="Sebastian Czaplinski + GROK 4 xAI. ver.1.20251208">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background-color: #f4f4f9;
+    margin: 0;
+    display: flex;
+    flex-direction: column;          
+    align-items: center;
+}
+
+.main-container {
+    width: 95%;
+    max-width: 1300px;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    flex: 1;                         
+}
+    </style>
+</head>
+<body>
+    <div class="main-container">
+
+        <div class="chart-wrapper">
+            <h2>Ewolucja Wagi, Wzrostu i Tkanki Tłuszczowej Mr. & Ms. Olympia (1965 – 2025)</h2>
+            <canvas id="mainChart"></canvas>
+            <p>
+                **Oś Y1 (Lewa):** Waga (kg) i Tkanka Tłuszczowa (%). **Oś Y2 (Prawa):** Wzrost (cm).
+            </p>
+        </div>
+
+        <div class="chart-wrapper">
+            <h2>Porównanie Wieku Zwycięzców Mr. & Ms. Olympia z Trendem Dekadowym</h2>
+            <canvas id="ageChart"></canvas>
+            <p>
+                Cienkie linie pokazują wiek zawodników/zawodniczek co rok. Grube, przerywane linie pokazują średnią wieku zwycięzców w każdej dekadzie.
+            </p>
+        </div>
+        
+    
+        <div class="chart-wrapper">
+            <h2>Obwody Ciała Zwycięzców Mr. Olympia (1967–2025)</h2>
+            <canvas id="mrObwodyChart"></canvas>
+            <p>Biceps • Klatka • Talia • Udo • Łydka • Kark (cm) • tooltip z nazwiskiem</p>
+        </div>
+
+    
+        <div class="chart-wrapper">
+            <h2>Obwody Ciała Zwycięzczyń Ms. Olympia (1980–2025)</h2>
+            <canvas id="msObwodyChart"></canvas>
+            <p>Biceps • Klatka • Talia • Udo • Łydka • Kark (cm) • tooltip z nazwiskiem</p>
+        </div>
+        
+    </div>
+
+    <script>
+        
+
+        const mrOlympiaData = [
+            { year: 1965, name: "L. Scott", weight: 93, height: 170, age: 26, bodyfat: 5.5 }, 
+            { year: 1966, name: "L. Scott", weight: 93, height: 170, age: 27, bodyfat: 5.0 },
+            { year: 1967, name: "S. Oliva", weight: 102, height: 178, age: 26, bodyfat: 6.0 }, 
+            { year: 1968, name: "S. Oliva", weight: 107, height: 178, age: 27, bodyfat: 5.8 },
+            { year: 1969, name: "S. Oliva", weight: 111, height: 178, age: 28, bodyfat: 5.5 }, 
+            { year: 1970, name: "A. Schwarzenegger", weight: 104, height: 188, age: 23, bodyfat: 5.5 },
+            { year: 1971, name: "A. Schwarzenegger", weight: 107, height: 188, age: 24, bodyfat: 5.0 }, 
+            { year: 1972, name: "A. Schwarzenegger", weight: 109, height: 188, age: 25, bodyfat: 5.0 },
+            { year: 1973, name: "A. Schwarzenegger", weight: 111, height: 188, age: 26, bodyfat: 4.8 }, 
+            { year: 1974, name: "A. Schwarzenegger", weight: 111, height: 188, age: 27, bodyfat: 4.5 },
+            { year: 1975, name: "A. Schwarzenegger", weight: 109, height: 188, age: 28, bodyfat: 4.5 }, 
+            { year: 1976, name: "F. Columbu", weight: 84, height: 165, age: 35, bodyfat: 4.0 },
+            { year: 1977, name: "F. Zane", weight: 84, height: 175, age: 35, bodyfat: 3.8 }, 
+            { year: 1978, name: "F. Zane", weight: 84, height: 175, age: 36, bodyfat: 3.5 },
+            { year: 1979, name: "F. Zane", weight: 84, height: 175, age: 37, bodyfat: 3.5 }, 
+            { year: 1980, name: "A. Schwarzenegger", weight: 104, height: 188, age: 33, bodyfat: 5.0 },
+            { year: 1981, name: "F. Columbu", weight: 84, height: 165, age: 40, bodyfat: 5.5 }, 
+            { year: 1982, name: "C. Dickerson", weight: 86, height: 168, age: 43, bodyfat: 4.5 },
+            { year: 1983, name: "S. Bannout", weight: 91, height: 170, age: 28, bodyfat: 4.0 }, 
+            { year: 1984, name: "L. Haney", weight: 113, height: 180, age: 25, bodyfat: 4.5 },
+            { year: 1985, name: "L. Haney", weight: 113, height: 180, age: 26, bodyfat: 4.0 }, 
+            { year: 1986, name: "L. Haney", weight: 113, height: 180, age: 27, bodyfat: 4.0 },
+            { year: 1987, name: "L. Haney", weight: 113, height: 180, age: 28, bodyfat: 4.5 }, 
+            { year: 1988, name: "L. Haney", weight: 113, height: 180, age: 29, bodyfat: 4.0 },
+            { year: 1989, name: "L. Haney", weight: 113, height: 180, age: 30, bodyfat: 4.0 }, 
+            { year: 1990, name: "L. Haney", weight: 113, height: 180, age: 31, bodyfat: 4.0 },
+            { year: 1991, name: "L. Haney", weight: 113, height: 180, age: 32, bodyfat: 4.5 }, 
+            { year: 1992, name: "D. Yates", weight: 118, height: 178, age: 30, bodyfat: 3.5 },
+            { year: 1993, name: "D. Yates", weight: 118, height: 178, age: 31, bodyfat: 3.5 }, 
+            { year: 1994, name: "D. Yates", weight: 118, height: 178, age: 32, bodyfat: 3.0 },
+            { year: 1995, name: "D. Yates", weight: 118, height: 178, age: 33, bodyfat: 3.0 }, 
+            { year: 1996, name: "D. Yates", weight: 118, height: 178, age: 34, bodyfat: 4.0 },
+            { year: 1997, name: "D. Yates", weight: 118, height: 178, age: 35, bodyfat: 4.0 }, 
+            { year: 1998, name: "R. Coleman", weight: 125, height: 180, age: 34, bodyfat: 3.5 },
+            { year: 1999, name: "R. Coleman", weight: 125, height: 180, age: 35, bodyfat: 3.5 }, 
+            { year: 2000, name: "R. Coleman", weight: 125, height: 180, age: 36, bodyfat: 3.0 },
+            { year: 2001, name: "R. Coleman", weight: 125, height: 180, age: 37, bodyfat: 3.0 }, 
+            { year: 2002, name: "R. Coleman", weight: 135, height: 180, age: 38, bodyfat: 4.0 },
+            { year: 2003, name: "R. Coleman", weight: 135, height: 180, age: 39, bodyfat: 3.8 }, 
+            { year: 2004, name: "R. Coleman", weight: 135, height: 180, age: 40, bodyfat: 3.5 },
+            { year: 2005, name: "R. Coleman", weight: 135, height: 180, age: 41, bodyfat: 4.0 }, 
+            { year: 2006, name: "J. Cutler", weight: 118, height: 175, age: 33, bodyfat: 5.0 },
+            { year: 2007, name: "J. Cutler", weight: 118, height: 175, age: 34, bodyfat: 4.8 }, 
+            { year: 2008, name: "D. Jackson", weight: 107, height: 168, age: 39, bodyfat: 5.0 },
+            { year: 2009, name: "J. Cutler", weight: 118, height: 175, age: 36, bodyfat: 4.5 }, 
+            { year: 2010, name: "J. Cutler", weight: 118, height: 175, age: 37, bodyfat: 4.0 },
+            { year: 2011, name: "P. Heath", weight: 109, height: 175, age: 31, bodyfat: 4.5 }, 
+            { year: 2012, name: "P. Heath", weight: 109, height: 175, age: 32, bodyfat: 4.5 },
+            { year: 2013, name: "P. Heath", weight: 109, height: 175, age: 33, bodyfat: 4.0 }, 
+            { year: 2014, name: "P. Heath", weight: 109, height: 175, age: 34, bodyfat: 4.0 },
+            { year: 2015, name: "P. Heath", weight: 109, height: 175, age: 35, bodyfat: 4.5 }, 
+            { year: 2016, name: "P. Heath", weight: 109, height: 175, age: 36, bodyfat: 4.0 },
+            { year: 2017, name: "P. Heath", weight: 109, height: 175, age: 37, bodyfat: 4.5 }, 
+            { year: 2018, name: "S. Rhoden", weight: 109, height: 178, age: 43, bodyfat: 4.0 },
+            { year: 2019, name: "B. Curry", weight: 111, height: 173, age: 37, bodyfat: 4.5 }, 
+            { year: 2020, name: "Big Ramy", weight: 136, height: 177, age: 36, bodyfat: 5.0 },
+            { year: 2021, name: "Big Ramy", weight: 136, height: 177, age: 37, bodyfat: 4.8 }, 
+            { year: 2022, name: "H. Choopan", weight: 100, height: 170, age: 35, bodyfat: 4.5 },
+            { year: 2023, name: "D. Lunsford", weight: 111, height: 175, age: 30, bodyfat: 4.5 }, 
+            { year: 2024, name: "S. Dauda", weight: 134, height: 180, age: 36, bodyfat: 4.0 },
+            { year: 2025, name: "D. Lunsford", weight: 111, height: 175, age: 32, bodyfat: 4.5 }
+        ];
+
+        const msOlympiaDataRaw = [
+            ...Array(15).fill({ year: null, name: null, weight: null, height: null, age: null, bodyfat: null }),
+            { year: 1980, name: "R. McLish", weight: 57, height: 168, age: 25, bodyfat: 12.0 }, 
+            { year: 1981, name: "R. Elomaa", weight: 59, height: 163, age: 27, bodyfat: 11.5 },
+            { year: 1982, name: "R. McLish", weight: 57, height: 168, age: 27, bodyfat: 11.0 }, 
+            { year: 1983, name: "C. Dunlap", weight: 61, height: 170, age: 27, bodyfat: 10.5 },
+            { year: 1984, name: "C. Everson", weight: 66, height: 175, age: 30, bodyfat: 9.5 }, 
+            { year: 1985, name: "C. Everson", weight: 66, height: 175, age: 31, bodyfat: 9.0 },
+            { year: 1986, name: "C. Everson", weight: 66, height: 175, age: 32, bodyfat: 9.0 }, 
+            { year: 1987, name: "C. Everson", weight: 66, height: 175, age: 33, bodyfat: 8.5 },
+            { year: 1988, name: "C. Everson", weight: 66, height: 175, age: 34, bodyfat: 8.5 }, 
+            { year: 1989, name: "C. Everson", weight: 66, height: 175, age: 35, bodyfat: 8.0 },
+            { year: 1990, name: "L. Murray", weight: 68, height: 168, age: 28, bodyfat: 7.8 }, 
+            { year: 1991, name: "L. Murray", weight: 68, height: 168, age: 29, bodyfat: 7.5 },
+            { year: 1992, name: "L. Murray", weight: 69, height: 168, age: 30, bodyfat: 7.0 }, 
+            { year: 1993, name: "L. Murray", weight: 69, height: 168, age: 31, bodyfat: 7.0 },
+            { year: 1994, name: "L. Murray", weight: 68, height: 168, age: 32, bodyfat: 6.5 }, 
+            { year: 1995, name: "L. Murray", weight: 68, height: 168, age: 33, bodyfat: 6.5 },
+            { year: 1996, name: "K. Chizevsky", weight: 70, height: 173, age: 29, bodyfat: 6.0 }, 
+            { year: 1997, name: "K. Chizevsky", weight: 73, height: 173, age: 30, bodyfat: 5.5 },
+            { year: 1998, name: "K. Chizevsky", weight: 75, height: 173, age: 31, bodyfat: 5.5 }, 
+            { year: 1999, name: "K. Chizevsky", weight: 77, height: 173, age: 32, bodyfat: 5.0 },
+            { year: 2000, name: "V. Chepiga", weight: 73, height: 168, age: 35, bodyfat: 5.5 }, 
+            { year: 2001, name: "J. Bergmann", weight: 61, height: 163, age: 33, bodyfat: 6.5 },
+            { year: 2002, name: "L. Murray", weight: 70, height: 168, age: 40, bodyfat: 5.0 }, 
+            { year: 2003, name: "L. Murray", weight: 70, height: 168, age: 41, bodyfat: 5.0 },
+            { year: 2004, name: "I. Kyle", weight: 75, height: 170, age: 30, bodyfat: 5.0 }, 
+            { year: 2005, name: "Y. Oriquen", weight: 77, height: 170, age: 32, bodyfat: 4.8 },
+            { year: 2006, name: "I. Kyle", weight: 75, height: 170, age: 32, bodyfat: 4.5 }, 
+            { year: 2007, name: "I. Kyle", weight: 75, height: 170, age: 33, bodyfat: 4.5 },
+            { year: 2008, name: "I. Kyle", weight: 75, height: 170, age: 34, bodyfat: 4.0 }, 
+            { year: 2009, name: "I. Kyle", weight: 77, height: 170, age: 35, bodyfat: 4.0 },
+            { year: 2010, name: "I. Kyle", weight: 77, height: 170, age: 36, bodyfat: 4.0 }, 
+            { year: 2011, name: "I. Kyle", weight: 77, height: 170, age: 37, bodyfat: 4.0 },
+            { year: 2012, name: "I. Kyle", weight: 77, height: 170, age: 38, bodyfat: 3.8 }, 
+            { year: 2013, name: "I. Kyle", weight: 77, height: 170, age: 39, bodyfat: 3.8 },
+            { year: 2014, name: "I. Kyle", weight: 77, height: 170, age: 40, bodyfat: 3.5 },
+                
+            ...Array(5).fill({ year: null, name: null, weight: null, height: null, age: null, bodyfat: null }),
+            { year: 2020, name: "A. Shaw", weight: 81, height: 166, age: 37, bodyfat: 4.5 },  
+            { year: 2021, name: "A. Shaw", weight: 83, height: 166, age: 38, bodyfat: 4.3 },  
+            { year: 2022, name: "A. Shaw", weight: 86, height: 166, age: 39, bodyfat: 4.0 },  
+            { year: 2023, name: "A. Shaw", weight: 85, height: 166, age: 40, bodyfat: 4.0 },  
+            { year: 2024, name: "A. Shaw", weight: 84, height: 166, age: 41, bodyfat: 3.8 },  
+            { year: 2025, name: "A. Shaw", weight: 83, height: 166, age: 42, bodyfat: 3.9 }   
+        ];
+
+        const years = mrOlympiaData.map(p => p.year);
+        const msMap = new Map(msOlympiaDataRaw.map(item => [item.year, item]));
+        const msDataAligned = years.map(year => msMap.get(year) || { name: null, weight: null, height: null, age: null, bodyfat: null });
+        
+        
+        const mrWeights = mrOlympiaData.map(p => p.weight);
+        const mrHeights = mrOlympiaData.map(p => p.height);
+        const mrBodyfats = mrOlympiaData.map(p => p.bodyfat);
+        const mrAges = mrOlympiaData.map(p => p.age);
+        const mrNames = mrOlympiaData.map(p => p.name);
+
+        const msWeights = msDataAligned.map(p => p.weight);
+        const msHeights = msDataAligned.map(p => p.height);
+        const msBodyfats = msDataAligned.map(p => p.bodyfat);
+        const msAges = msDataAligned.map(p => p.age);
+        const msNames = msDataAligned.map(p => p.name);
+
+        
+        function calculateDecadeAverageAge(ages, years, allYears) {
+            const results = [];
+            for (let year = 1960; year <= 2020; year += 10) {
+                const startYear = year + 5; 
+                const endYear = year + 14;
+                
+                const decadeAges = [];
+                for (let i = 0; i < ages.length; i++) {
+                    if (years[i] >= startYear && years[i] <= endYear && ages[i] !== null) {
+                        decadeAges.push(ages[i]);
+                    }
+                }
+                
+                const averageAge = decadeAges.length > 0
+                    ? decadeAges.reduce((sum, age) => sum + age, 0) / decadeAges.length
+                    : null;
+
+                
+                for(let y = startYear; y <= endYear; y++) {
+                    if (y <= 2025) { 
+                        results.push({ x: y, y: averageAge });
+                    }
+                }
+            }
+             
+            return allYears.map(y => {
+                const match = results.find(r => r.x === y);
+                return match ? match.y : null;
+            });
+        }
+
+        const mrDecadeAvg = calculateDecadeAverageAge(mrAges, years, years);
+        const msDecadeAvg = calculateDecadeAverageAge(msAges, years, years);
+
+        
+
+        const mainCtx = document.getElementById('mainChart').getContext('2d');
+
+        new Chart(mainCtx, {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: [
+                    
+                    { label: 'Waga Mr. Olympia (kg)', data: mrWeights, yAxisID: 'y1', borderColor: 'rgb(255, 99, 132)', borderWidth: 3, pointRadius: 4, pointHoverRadius: 6, tension: 0.1 },
+                    { label: 'Waga Ms. Olympia (kg)', data: msWeights, yAxisID: 'y1', borderColor: 'rgb(255, 159, 64)', borderWidth: 3, pointRadius: 4, pointHoverRadius: 6, tension: 0.1 },
+                    
+                    { label: 'Wzrost Mr. Olympia (cm)', data: mrHeights, yAxisID: 'y2', borderColor: 'rgb(54, 162, 235)', borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.1 },
+                    { label: 'Wzrost Ms. Olympia (cm)', data: msHeights, yAxisID: 'y2', borderColor: 'rgb(75, 192, 192)', borderDash: [5, 5], borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.1 },
+                    
+                    { label: 'Tkanka Tłuszczowa Mr. O (%)', data: mrBodyfats, yAxisID: 'y3', borderColor: 'rgb(153, 102, 255)', borderDash: [2, 2], borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.1 },
+                    { label: 'Tkanka Tłuszczowa Ms. O (%)', data: msBodyfats, yAxisID: 'y3', borderColor: 'rgb(255, 99, 255)', borderDash: [2, 2], borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.1 }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function(context) {
+                                const index = context[0].dataIndex;
+                                const mrAge = mrAges[index] || 'N/A';
+                                const msAge = msAges[index] || 'N/A';
+                                return `Rok: ${context[0].label}\nWiek Mr. O: ${mrAge} | Wiek Ms. O: ${msAge}`;
+                            },
+                            beforeBody: function(context) {
+                                const index = context[0].dataIndex;
+                                return [
+                                    `Zwycięzca Mr. O: ${mrNames[index] || 'N/A'}`,
+                                    `Zwyciężczyni Ms. O: ${msNames[index] || 'N/A'}`
+                                ];
+                            },
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                let value = context.parsed.y;
+                                if (label) label += ': ';
+                                
+                                if (label.includes('(kg)')) { label += value + ' kg'; } 
+                                else if (label.includes('(cm)')) { label += value + ' cm'; } 
+                                else if (label.includes('(%)')) { label += value + ' %'; }
+                                return label;
+                            }
+                        }
+                    },
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Rok' }, type: 'linear', ticks: { stepSize: 5 }, min: 1965, max: 2025 },
+                    y1: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Waga (kg)' }, min: 50, max: 150, grid: { drawOnChartArea: true } },
+                    y2: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Wzrost (cm)' }, grid: { drawOnChartArea: false }, min: 150, max: 195 },
+                    y3: { 
+                        type: 'linear', display: true, position: 'left', title: { display: true, text: '% Tkanka Tłuszczowa' },
+                        min: 0, max: 15, grid: { drawOnChartArea: false }, offset: true, 
+                        afterDataLimits: axis => { axis.right -= 60; axis.left -= 60; axis.width = 0; }
+                    }
+                }
+            }
+        });
+
+
+       
+        
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+
+        new Chart(ageCtx, {
+            type: 'line', 
+            data: {
+                labels: years,
+                datasets: [
+                    
+                    {
+                        label: 'Wiek Mr. Olympia (roczny)',
+                        data: mrAges,
+                        borderColor: 'rgba(54, 162, 235, 0.5)', 
+                        borderWidth: 1.5,
+                        pointRadius: 2, pointHoverRadius: 4, tension: 0.2, fill: false
+                    },
+                    {
+                        label: 'Wiek Ms. Olympia (roczny)',
+                        data: msAges,
+                        borderColor: 'rgba(255, 99, 255, 0.5)',
+                        borderWidth: 1.5,
+                        pointRadius: 2, pointHoverRadius: 4, tension: 0.2, fill: false
+                    },
+                    
+                    {
+                        label: 'Średnia Dekadowa Mr. O',
+                        data: mrDecadeAvg,
+                        borderColor: 'rgb(54, 162, 235)',
+                        borderWidth: 4,
+                        borderDash: [10, 5],
+                        pointRadius: 0, pointHoverRadius: 0, tension: 0, fill: false, 
+                        pointHitRadius: 0 
+                    },
+                    {
+                        label: 'Średnia Dekadowa Ms. O',
+                        data: msDecadeAvg,
+                        borderColor: 'rgb(255, 99, 255)',
+                        borderWidth: 4,
+                        borderDash: [10, 5],
+                        pointRadius: 0, pointHoverRadius: 0, tension: 0, fill: false,
+                        pointHitRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    title: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: function(context) {
+                                return `Rok: ${context[0].label}`;
+                            },
+                             
+                            label: function(context) {
+                                const index = context.dataIndex;
+                                const datasetLabel = context.dataset.label;
+                                let label = datasetLabel;
+                                let value = context.parsed.y;
+                                
+                                if (datasetLabel.includes('(roczny)')) {
+                                    const names = datasetLabel.includes('Mr.') ? mrNames : msNames;
+                                    const competitorName = names[index] || 'N/A';
+                                    label = `${competitorName}: ${value} lat`;
+                                } else {
+                                    label += `: ${value ? value.toFixed(2) + ' lat' : 'N/A'}`;
+                                }
+                                return label;
+                            }
+                        }
+                    },
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Rok' },
+                        type: 'linear',
+                        ticks: { stepSize: 5, callback: function(value) { return value % 5 === 0 ? value : ''; } },
+                        min: 1965, max: 2025
+                    },
+                    y: {
+                        title: { display: true, text: 'Wiek (Lata)' },
+                        beginAtZero: false,
+                        min: 20,
+                        max: 50,
+                        ticks: { stepSize: 5 }
+                    }
+                }
+            }
+        });
+    
+const obwodyMr = [
+    {year:1967,name:"Sergio Oliva",     biceps:57,chest:150,waist:71,thigh:81,calf:51,neck:53},
+    {year:1970,name:"Arnold",           biceps:55,chest:142,waist:84,thigh:76,calf:50,neck:55},
+    {year:1974,name:"Arnold",           biceps:56,chest:145,waist:86,thigh:77,calf:51,neck:56},
+    {year:1977,name:"Frank Zane",       biceps:46,chest:129,waist:74,thigh:66,calf:42,neck:45},
+    {year:1980,name:"Arnold",           biceps:54,chest:140,waist:88,thigh:75,calf:49,neck:54},
+    {year:1984,name:"Lee Haney",        biceps:53,chest:142,waist:83,thigh:76,calf:51,neck:51},
+    {year:1992,name:"Dorian Yates",     biceps:53,chest:145,waist:86,thigh:77,calf:56,neck:53},
+    {year:1998,name:"Ronnie Coleman",   biceps:58,chest:148,waist:89,thigh:86,calf:54,neck:56},
+    {year:2001,name:"Ronnie Coleman",   biceps:61,chest:152,waist:91,thigh:89,calf:56,neck:58},
+    {year:2004,name:"Ronnie Coleman",   biceps:62,chest:157,waist:96,thigh:91,calf:58,neck:60},
+    {year:2006,name:"Jay Cutler",       biceps:56,chest:147,waist:86,thigh:84,calf:51,neck:50},
+    {year:2011,name:"Phil Heath",       biceps:58,chest:137,waist:91,thigh:81,calf:51,neck:48},
+    {year:2014,name:"Phil Heath",       biceps:59,chest:140,waist:89,thigh:82,calf:52,neck:49},
+    {year:2017,name:"Phil Heath",       biceps:58,chest:142,waist:88,thigh:82,calf:52,neck:50},
+    {year:2020,name:"Big Ramy",         biceps:61,chest:155,waist:97,thigh:89,calf:56,neck:59},
+    {year:2022,name:"Hadi Choopan",     biceps:55,chest:140,waist:82,thigh:80,calf:50,neck:52},
+    {year:2024,name:"Samson Dauda",     biceps:62,chest:158,waist:94,thigh:92,calf:57,neck:60},
+    {year:2025,name:"Derek Lunsford",   biceps:59,chest:148,waist:78,thigh:84,calf:53,neck:56}
+];
+
+new Chart(document.getElementById('mrObwodyChart'), {
+    type: 'line',
+    data: {
+        labels: obwodyMr.map(d => d.year),
+        datasets: [
+            {label:'Biceps', data:obwodyMr.map(d=>d.biceps), borderColor:'#73e800', tension:0, pointRadius:5, borderWidth:2},
+{label:'Klatka', data:obwodyMr.map(d=>d.chest),   borderColor:'#1976d2', tension:0, pointRadius:5, borderWidth:2},
+{label:'Talia',  data:obwodyMr.map(d=>d.waist),   borderColor:'#e91e63', tension:0, pointRadius:5, borderWidth:2},
+{label:'Udo',    data:obwodyMr.map(d=>d.thigh),   borderColor:'#4caf50', tension:0, pointRadius:5, borderWidth:2},
+{label:'Łydka',  data:obwodyMr.map(d=>d.calf),    borderColor:'#ff9800', tension:0, pointRadius:5, borderWidth:2},
+{label:'Kark',   data:obwodyMr.map(d=>d.neck),    borderColor:'#9c27b0', tension:0, pointRadius:5, borderWidth:2}
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    afterLabel: ctx => `  ${obwodyMr[ctx.dataIndex].name}`
+                }
+            },
+            legend: { position: 'top' }
+        },
+        scales: {
+            x: { title: { display: true, text: 'Rok' } },
+            y: { title: { display: true, text: 'Obwód (cm)' }, min: 40, max: 170 }
+        }
+    }
+});
+
+
+const obwodyMs = [
+    {year:1980,name:"Rachel McLish",biceps:36,chest:94, waist:66,thigh:61,calf:36,neck:33},
+    {year:1984,name:"Cory Everson", biceps:41,chest:107,waist:66,thigh:61,calf:41,neck:38},
+    {year:1989,name:"Cory Everson", biceps:42,chest:110,waist:67,thigh:63,calf:42,neck:39},
+    {year:1995,name:"Lenda Murray", biceps:41,chest:112,waist:66,thigh:64,calf:43,neck:40},
+    {year:2002,name:"Lenda Murray", biceps:43,chest:115,waist:68,thigh:66,calf:44,neck:41},
+    {year:2011,name:"Iris Kyle",    biceps:43,chest:122,waist:71,thigh:71,calf:46,neck:43},
+    {year:2014,name:"Iris Kyle",    biceps:44,chest:124,waist:72,thigh:72,calf:47,neck:44},
+    {year:2020,name:"Andrea Shaw",  biceps:43,chest:116,waist:70,thigh:70,calf:43,neck:41},
+    {year:2023,name:"Andrea Shaw",  biceps:44,chest:118,waist:71,thigh:71,calf:44,neck:42},
+    {year:2025,name:"Andrea Shaw",  biceps:44,chest:119,waist:71,thigh:72,calf:45,neck:42}
+];
+
+new Chart(document.getElementById('msObwodyChart'), {
+    type: 'line',
+    data: {
+        labels: obwodyMs.map(d => d.year),
+        datasets: [
+            {label:'Biceps', data:obwodyMs.map(d=>d.biceps), borderColor:'#ff9800', tension:0, pointRadius:5, borderWidth:2},
+{label:'Klatka', data:obwodyMs.map(d=>d.chest),   borderColor:'#7b1fa2', tension:0, pointRadius:5, borderWidth:2},
+{label:'Talia',  data:obwodyMs.map(d=>d.waist),   borderColor:'#3358d6', tension:0, pointRadius:5, borderWidth:2},
+{label:'Udo',    data:obwodyMs.map(d=>d.thigh),   borderColor:'#17f20f', tension:0, pointRadius:5, borderWidth:2},
+{label:'Łydka',  data:obwodyMs.map(d=>d.calf),    borderColor:'#43740b', tension:0, pointRadius:5, borderWidth:2},
+{label:'Kark',   data:obwodyMs.map(d=>d.neck),    borderColor:'#e70e0e', tension:0, pointRadius:5, borderWidth:2}
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    afterLabel: ctx => `  ${obwodyMs[ctx.dataIndex].name}`
+                }
+            },
+            legend: { position: 'top' }
+        },
+        scales: {
+            x: { title: { display: true, text: 'Rok' } },
+            y: { title: { display: true, text: 'Obwód (cm)' }, min: 30, max: 130 }
+        }
+    }
+});
+</script>
+<footer style="margin-top:60px; padding:30px 20px; background:#333; color:#eee; text-align:center; font-size:0.75em; width:100%;">
+        <div style="max-width:1300px; margin:0 auto;">
+            <p><strong>Mr. & Ms. Olympia 1965–2025 – Kompletna Historia</strong>
+                <br>v.1.20251208</p>
+            <p>Autorzy: Sebastian Czaplinski & Grok xAI • © 2025<br>
+            <a href="mailto:balticcombat@gmail.com" style="color:#ffffff !important; text-decoration:none;">✉ Kontakt</a>
+            </p>
+            <p>
+                <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pl" target="_blank" style="color:#ff9800; text-decoration:underline;">
+                    Licencja CC BY-NC 4.0
+                </a> – dozwolone użycie prywatne, edukacyjne, niekomercyjne.<br>
+            Zabronione użycie komercyjne, sprzedaż, monetyzacja.
+            </p>
+            <p style="margin-top:15px; font-size:0.85em; color:#aaa;">
+            </p>
+        </div>
+    </footer>
+    
+</body>
+    
+</html>
